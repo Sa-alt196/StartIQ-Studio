@@ -30,3 +30,8 @@ AUTH_PASSWORD_VALIDATORS = [{'NAME': 'django.contrib.auth.password_validation.Us
 
 # Local demo: bound non-file form data; uploaded assets have separate size checks.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
+
+# Module 4: additive read-only public API; legacy authentication remains unchanged.
+INSTALLED_APPS += ['rest_framework', 'drf_spectacular']
+REST_FRAMEWORK = {'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema'}
+SPECTACULAR_SETTINGS = {'TITLE': 'StartIQ Public API', 'VERSION': '1.0.0', 'SERVE_INCLUDE_SCHEMA': False}
