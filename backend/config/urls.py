@@ -20,3 +20,12 @@ urlpatterns = [
     path('api/startups/', views.startup_list),
     path('api/recommend/', views.recommend),
 ]
+
+# Module 4 routes do not replace existing endpoints.
+from django.urls import include
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+urlpatterns += [
+    path('api/v1/', include('module4_api.urls')),
+    path('api/v1/schema/', SpectacularAPIView.as_view(urlconf='module4_api.schema_urls'), name='module4-schema'),
+    path('api/v1/docs/', SpectacularSwaggerView.as_view(url_name='module4-schema'), name='module4-docs'),
+]
