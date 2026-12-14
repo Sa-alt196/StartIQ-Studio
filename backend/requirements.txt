@@ -1,3 +1,11 @@
 Django>=5.2,<7
 PyJWT>=2.10,<3
 Pillow>=11,<14
+
+djangorestframework>=3.16,<4
+drf-spectacular>=0.28,<1
+fastapi>=0.115,<1
+pydantic>=2.10,<3
+uvicorn>=0.34,<1
+Flask>=3.1,<4
+httpx>=0.28,<1
