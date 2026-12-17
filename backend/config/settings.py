@@ -35,3 +35,14 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
 INSTALLED_APPS += ['rest_framework', 'drf_spectacular']
 REST_FRAMEWORK = {'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema'}
 SPECTACULAR_SETTINGS = {'TITLE': 'StartIQ Public API', 'VERSION': '1.0.0', 'SERVE_INCLUDE_SCHEMA': False}
+
+
+# Module 1: Google OAuth 2.0 / OpenID Connect. Set credentials locally, never in Git.
+GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '').strip()
+GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '').strip()
+GOOGLE_REDIRECT_URI = os.environ.get(
+    'GOOGLE_REDIRECT_URI', 'http://localhost:5173/api/auth/google/callback/'
+)
+FRONTEND_URL = os.environ.get('STARTIQ_FRONTEND_URL', 'http://localhost:5173/').rstrip('/') + '/'
+SESSION_COOKIE_SECURE = AUTH_COOKIE_SECURE
+SESSION_COOKIE_SAMESITE = 'Lax'

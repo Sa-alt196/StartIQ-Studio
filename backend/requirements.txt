@@ -1,5 +1,5 @@
 Django>=5.2,<7
-PyJWT>=2.10,<3
+PyJWT[crypto]>=2.10,<3
 Pillow>=11,<14
 
 djangorestframework>=3.16,<4
