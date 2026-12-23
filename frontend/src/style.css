@@ -13,3 +13,62 @@ main{max-width:1280px;margin:auto;padding:0 32px 48px}main>section{margin:0 0 44
 @media(max-width:760px){header{position:static}.nav-inner{align-items:flex-start;flex-direction:column;gap:9px;padding:12px 16px}.nav-inner nav{justify-content:flex-start;gap:3px}.nav-inner nav a{padding:6px}.nav-inner nav a>.ui-icon{display:none}main{padding:0 16px 30px}main>section{scroll-margin-top:12px;margin-bottom:28px}.hero{grid-template-columns:1fr;gap:23px;padding:27px 0 30px;min-height:0}.hero h1{font-size:clamp(35px,9vw,52px)}.hero p{font-size:14px}.hero-search input{font-size:12px}.hero-search .primary{font-size:12px;padding:9px 10px}.hero-search .primary .ui-icon{display:none}.assistant-preview{padding:13px}.directory-layout{grid-template-columns:1fr}.filter-sidebar form{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.filter-heading,.filter-sidebar .primary,.filter-sidebar .text-link{grid-column:1/-1}.filter-sidebar fieldset{max-height:165px;overflow:auto}.sectionhead{align-items:flex-start}.cards{grid-template-columns:1fr}.cards article p{min-height:0}.steps{grid-template-columns:1fr;gap:10px}.panel{padding:17px}.match{flex-wrap:wrap}.match input{min-width:100%}.match .primary{width:100%}.owner-cta{align-items:flex-start;flex-direction:column;padding:20px}.search-field kbd{display:none}.search-help{flex-wrap:wrap}.search-help a{margin-left:30px}.stack-controls .primary{margin-left:0;width:100%}.dialog{padding:18px}.dialog h2{font-size:22px}.footer{padding:20px 16px}}
 @media(max-width:360px){.filter-sidebar form{grid-template-columns:1fr}.hero h1{font-size:33px}.assistant-company{padding:12px}.hero-search{gap:4px;padding-left:6px}.search-help a{margin-left:0}.nav-inner nav a{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Module 1: alternate authentication, matching the existing violet theme. */
+.google-auth{max-width:470px;display:grid;gap:10px;margin:0 0 18px}
+.auth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}
+.auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.google-sign-in{width:100%;min-height:44px;display:flex;justify-content:center;align-items:center;border-color:var(--line);background:var(--paper);color:var(--ink)}
+.google-auth small{color:var(--muted);font-size:12px;line-height:1.5}
+
+/* Keep login and account actions near the top, above the current page. */
+html:has(dialog.account[open]) { overflow: hidden; }
+dialog.account {
+  --gap: clamp(12px, 7vh, 72px);
+  --pad: clamp(16px, 4vw, 28px);
+  position: fixed;
+  margin: var(--gap) auto auto;
+  width: min(448px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100vh - var(--gap) - 16px);
+  max-height: calc(100dvh - var(--gap) - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 22px 80px #10082945;
+}
+dialog.account::backdrop { background: #130d246b; backdrop-filter: blur(4px); }
+dialog.account-signed-in { width: min(760px, calc(100% - 24px)); }
+.account-content { padding: 0 var(--pad) var(--pad); overflow-wrap: anywhere; }
+.account-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--paper);
+  padding: calc(var(--pad) - 4px) 0 12px;
+}
+.account-heading h2 { margin: 0; font-size: clamp(21px, 5vw, 26px); }
+.account-close { display: grid; place-items: center; flex: none; padding: 8px; border-color: transparent; color: var(--muted); }
+.account .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface2); padding: 4px; margin: 4px 0 20px; border-radius: 10px; gap: 4px; }
+.auth-tabs button { padding: 8px; background: transparent; border-color: transparent; color: var(--muted); font-size: 14px; }
+.auth-tabs button[aria-pressed=true], .auth-tabs button[aria-pressed=true]:hover { background: var(--paper); color: var(--accent-dark); box-shadow: 0 1px 4px #19162b1a; }
+.account-guest .account-form { gap: 16px; margin: 0; }
+.account-guest .account-form label { font-size: 14px; }
+.account-guest .account-form input, .account-guest .account-form select { font-size: 16px; font-weight: 400; }
+.account-guest .account-form .primary { margin-top: 4px; }
+.account-guest .google-auth { margin: 14px 0 0; gap: 12px; }
+.account-guest .account-form + .muted { margin-top: 12px; font-size: 12px; }
+@media (max-height: 650px), (max-width: 480px) {
+  dialog.account { --gap: 12px; }
+  .account-heading { padding: 12px 0 8px; }
+  .account .auth-tabs { margin-bottom: 14px; }
+  .account-guest .account-form { gap: 12px; }
+}

@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import path
 from startups import views
 from accounts import views as auth
+from accounts import google_oauth
 from startups import profile as profiles
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -10,6 +11,9 @@ urlpatterns = [
     path('api/auth/login/', auth.login),
     path('api/auth/logout/', auth.logout),
     path('api/auth/me/', auth.me),
+    path('api/auth/google/status/', google_oauth.status),
+    path('api/auth/google/start/', google_oauth.start),
+    path('api/auth/google/callback/', google_oauth.callback),
     path('api/owner/startups/', auth.owner_startups),
     path('api/owner/startups/<int:pk>/', profiles.owner_detail),
     path('api/owner/startups/<int:pk>/delete/', profiles.owner_delete),

@@ -117,6 +117,12 @@ def login(request):
     user = authenticate(request,username=username.strip(),password=password)
     if not user:
         return error('Invalid username or password.', 401)
+    request.session.pop('startiq_google_oauth', None)
+    return issue_login(request, user)
+
+
+def issue_login(request, user, response=None):
+    """Issue the same revocable StartIQ session for password and Google sign-in."""
     previous = current_grant(request)
     if previous:
         previous.delete()
@@ -125,13 +131,16 @@ def login(request):
     grant = LoginGrant.objects.create(jti=uuid.uuid4(),user=user,expires_at=now+timedelta(seconds=TTL))
     token = jwt.encode({'sub':str(user.pk),'jti':str(grant.jti),'iat':now,'exp':grant.expires_at,'iss':'startiq','aud':'startiq-web'},settings.SECRET_KEY,algorithm='HS256')
     rotate_token(request)
-    response = JsonResponse({'user':profile(user), 'csrfToken':get_token(request)})
+    csrf_token = get_token(request)
+    if response is None:
+        response = JsonResponse({'user':profile(user), 'csrfToken':csrf_token})
     response.set_cookie(COOKIE,token,max_age=TTL,httponly=True,secure=settings.AUTH_COOKIE_SECURE,samesite='Lax',path='/api/')
     response['Cache-Control']='no-store'
     return response
 
 @require_POST
 def logout(request):
+    request.session.pop('startiq_google_oauth', None)
     grant = current_grant(request)
     if grant:
         grant.delete()
