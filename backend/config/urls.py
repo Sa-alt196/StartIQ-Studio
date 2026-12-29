@@ -33,3 +33,6 @@ urlpatterns += [
     path('api/v1/schema/', SpectacularAPIView.as_view(urlconf='module4_api.schema_urls'), name='module4-schema'),
     path('api/v1/docs/', SpectacularSwaggerView.as_view(url_name='module4-schema'), name='module4-docs'),
 ]
+
+# Leave the original API and Module 4 routes in place.
+urlpatterns += [path('api/v1/', include('apps.api'))]

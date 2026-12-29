@@ -1,0 +1,10 @@
+.member-history,.member-inquiry{margin-block:1.2rem;padding-block:1rem;border-block:1px solid var(--line);text-align:left}
+.member-history h3{margin:0 0 .7rem;font-size:1.05rem}
+.member-sections,.member-action{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.member-action{margin:.8rem 0}
+.member-history button,.member-inquiry button,.member-action button{padding:.55rem .85rem;min-height:40px;border:1px solid var(--line);border-radius:.55rem;background:var(--paper);color:var(--ink);font-size:.9rem}
+.member-history button[aria-pressed=true],.member-action button:enabled:hover,.member-inquiry button:enabled:hover{background:var(--tag);color:var(--tag-ink)}
+.member-history ul{list-style:none;max-height:15rem;overflow:auto;padding:0}
+.member-history li{padding:.6rem 0;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+.member-inquiry textarea{display:block;width:100%;resize:vertical;padding:.7rem;margin:.5rem 0}
+.member-inquiry small,.member-action small{display:block;margin-block:.45rem}

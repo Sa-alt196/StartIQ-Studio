@@ -1,4 +1,3 @@
-import json
 from django.shortcuts import get_object_or_404
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -13,22 +12,22 @@ class PublicRead(APIView):
     permission_classes = [AllowAny]
 
 class StartupList(PublicRead):
-    @extend_schema(parameters=[
-        OpenApiParameter('q', OpenApiTypes.STR, description='Keyword, up to 200 characters'),
+    @extend_schema(operation_id="startups_list", parameters=[
+        OpenApiParameter('q', OpenApiTypes.STR, description='Up to 12 keywords, 200 characters. All keywords must match.'),
         OpenApiParameter('industry', OpenApiTypes.STR), OpenApiParameter('location', OpenApiTypes.STR),
         OpenApiParameter('category', OpenApiTypes.STR),
+        OpenApiParameter('service', OpenApiTypes.STR, description='All service terms, up to 120 characters. Uses description if services are blank.'),
+        OpenApiParameter('sort', OpenApiTypes.STR, enum=['relevance', 'az', 'za', 'tech']),
+        OpenApiParameter('page', OpenApiTypes.INT, description='Starting at 1.'),
+        OpenApiParameter('page_size', OpenApiTypes.INT, description='1 to 100, default 100.'),
         OpenApiParameter('technology', OpenApiTypes.STR, many=True),
         OpenApiParameter('stack', OpenApiTypes.STR, many=True),
-    ], responses={200: Directory, 400: OpenApiTypes.OBJECT}, description='Only approved startups. Multiple technology filters use AND. Up to 100 results, as in the existing API.')
+    ], responses={200: Directory, 400: OpenApiTypes.OBJECT}, description='Only approved startups. Multiple technology filters use AND. Up to 100 results per page.')
     def get(self, request):
-        params = request.query_params
-        data = {key: params.get(key) for key in ('q','industry','location','category') if key in params}
-        data.update({key: params.getlist(key) for key in ('technology','stack') if key in params})
-        validator = SearchParams(data=data)
-        validator.is_valid(raise_exception=True)
-        # Reuse the existing validated, verified-only Django directory logic.
-        result = legacy.startup_list(request._request)
-        return Response(json.loads(result.content), status=result.status_code)
+        params = SearchParams.from_query(request.query_params)
+        params.is_valid(raise_exception=True)
+        return Response(legacy.directory(params.validated_data))
+
 
 class StartupDetail(PublicRead):
     @extend_schema(responses={200: StartupEntry, 404: OpenApiTypes.OBJECT})

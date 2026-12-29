@@ -46,3 +46,6 @@ GOOGLE_REDIRECT_URI = os.environ.get(
 FRONTEND_URL = os.environ.get('STARTIQ_FRONTEND_URL', 'http://localhost:5173/').rstrip('/') + '/'
 SESSION_COOKIE_SECURE = AUTH_COOKIE_SECURE
 SESSION_COOKIE_SAMESITE = 'Lax'
+
+# Mohani's features use the existing users, uploads and database.
+INSTALLED_APPS += ['apps.search', 'apps.comparisons', 'apps.inquiries', 'apps.recommendations']
