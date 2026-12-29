@@ -29,3 +29,4 @@ uploads/
 # Other files
 *.zip
 *.log
+backend/db.sqlite3
