@@ -99,7 +99,9 @@ def register(request):
         with transaction.atomic():
             if User.objects.filter(username__iexact=username).exists():
                 return error('Username is unavailable.')
-            user = User.objects.create_user(username=username,email=email,password=password)
+            if User.objects.filter(email__iexact=email).exists():
+                return error('Email already registered.')
+            user = User.objects.create_user(username=username,email=email.lower(),password=password)
             if chosen == 'owner':
                 user.groups.add(Group.objects.get_or_create(name='Startup owners')[0])
     except IntegrityError:
@@ -111,12 +113,24 @@ def login(request):
     data = payload(request)
     if data is None:
         return error('Invalid JSON.')
-    username,password = data.get('username'),data.get('password')
-    if not isinstance(username,str) or not isinstance(password,str) or len(username)>150 or len(password)>128:
+    username,password = data.get('username') or data.get('email'),data.get('password')
+    if not isinstance(username,str) or not isinstance(password,str) or len(username)>254 or len(password)>128:
         return error('Invalid username or password.', 401)
-    user = authenticate(request,username=username.strip(),password=password)
+    identifier = username.strip()
+    # Existing usernames take priority. Never pick a user from duplicate emails.
+    if '@' in identifier and not User.objects.filter(username=identifier).exists():
+        matching = list(User.objects.filter(email__iexact=identifier).values_list('username', flat=True)[:2])
+        if len(matching) == 1:
+            identifier = matching[0]
+    user = authenticate(request,username=identifier,password=password)
     if not user:
         return error('Invalid username or password.', 401)
+    request.session.pop('startiq_google_oauth', None)
+    return issue_login(request, user)
+
+
+def issue_login(request, user, response=None):
+    """Issue the same revocable StartIQ session for password and Google sign-in."""
     previous = current_grant(request)
     if previous:
         previous.delete()
@@ -125,13 +139,16 @@ def login(request):
     grant = LoginGrant.objects.create(jti=uuid.uuid4(),user=user,expires_at=now+timedelta(seconds=TTL))
     token = jwt.encode({'sub':str(user.pk),'jti':str(grant.jti),'iat':now,'exp':grant.expires_at,'iss':'startiq','aud':'startiq-web'},settings.SECRET_KEY,algorithm='HS256')
     rotate_token(request)
-    response = JsonResponse({'user':profile(user), 'csrfToken':get_token(request)})
+    csrf_token = get_token(request)
+    if response is None:
+        response = JsonResponse({'user':profile(user), 'csrfToken':csrf_token})
     response.set_cookie(COOKIE,token,max_age=TTL,httponly=True,secure=settings.AUTH_COOKIE_SECURE,samesite='Lax',path='/api/')
     response['Cache-Control']='no-store'
     return response
 
 @require_POST
 def logout(request):
+    request.session.pop('startiq_google_oauth', None)
     grant = current_grant(request)
     if grant:
         grant.delete()
